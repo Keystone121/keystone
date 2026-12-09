@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Keystone · The Bitcoin-anchored launchpad on Raydium</title>
+<meta name="description" content="Launch a coin on Raydium LaunchLab in one transaction: 21 million supply, an address ending in BTC, a record tied to two Bitcoin blocks. Prices in sats.">
+<meta name="theme-color" content="#F3DFC2">
+<meta property="og:title" content="Keystone · The Bitcoin-anchored launchpad on Raydium">
+<meta property="og:description" content="Launch a coin on Raydium LaunchLab in one transaction: 21 million supply, an address ending in BTC, a record tied to two Bitcoin blocks.">
+<meta property="og:image" content="%%OG%%">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>%%STYLE%%</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#/" aria-label="Keystone, home">%%LOGO%%<span>Keystone</span></a>
+    <nav aria-label="Main">
+      <a href="#/coins" data-nav="coins">Coins</a>
+      <a href="#/launch" data-nav="launch">Launch</a>
+      <a href="#/verify" data-nav="verify">Verify</a>
+      <a href="#/how" data-nav="how">How it works</a>
+    </nav>
+    <div class="right">
+      %%SOCIAL%%
+      <button class="btn sm line" id="wallet" type="button">Connect wallet</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HOME ============ -->
+<div data-view="home">
+  <section class="plate" aria-labelledby="h-title">
+    <div class="artbox">
+      <img class="art" id="art" src="assets/hero.jpg" srcset="assets/hero.jpg 2688w, assets/hero-4k.jpg 3840w" sizes="100vw" width="2688" height="1520" fetchpriority="high" alt="A row of stone blocks on a plain, printed in halftone. The nearest block is orange and has a coin pressed into its face.">
+      <canvas id="fx" aria-hidden="true"></canvas>
+      <ol class="heights" id="heights" aria-label="Latest Bitcoin blocks"></ol>
+    </div>
+    <div class="wrap">
+      <div class="txt">
+        <p class="k">Raydium LaunchLab · Bitcoin timestamp</p>
+        <h1 id="h-title">The Bitcoin-anchored launchpad on Raydium.</h1>
+        <p class="lead">Launch a coin on Raydium LaunchLab in one transaction. Every coin has bitcoin's supply of 21 million, an address ending in BTC and a price in sats. Its record names the Bitcoin block it was born at and is sealed in a later one.</p>
+        <div class="acts">
+          <a class="btn or" href="#/launch">Launch a coin</a>
+          <a class="btn line" href="#/coins">See the coins</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip" aria-label="Live figures">
+    <div class="wrap">
+      <dl>
+        <div><dt>Bitcoin block</dt><dd id="s-tip"><span class="sk">000,000</span></dd></div>
+        <div><dt>1 SOL</dt><dd id="s-sats"><span class="sk">000,000</span></dd></div>
+        <div><dt>Launched here</dt><dd id="s-coins"><span class="sk">00</span></dd></div>
+        <div><dt>In a Bitcoin block</dt><dd id="s-anch"><span class="sk">00</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="two">
+        <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+          <div class="hd row">
+            <div><h2>Launched here</h2><p class="mut">Each of these coins has 21 million units, an address ending in BTC, and a record you can check against Solana and against Bitcoin.</p></div>
+          </div>
+          <div id="mine"></div>
+        </div>
+        <aside class="feed" aria-labelledby="feed-h">
+          <header><h3 id="feed-h">Happening now</h3><span class="tag live">live</span></header>
+          <ol id="feed"></ol>
+          <p class="fnote" id="feednote">Each line opens its transaction on Solscan or its block on mempool.space.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="hd row">
+        <div><h2>Raydium LaunchLab, in sats</h2><p class="mut">Every coin on a LaunchLab SOL curve can be traded from here. Market caps are converted to bitcoin at the current rate.</p></div>
+        <div class="tabs" role="group" aria-label="Sort" data-board="home">
+          <button type="button" data-sort="trade" aria-pressed="true">Last trade</button><button type="button" data-sort="new" aria-pressed="false">New</button><button type="button" data-sort="cap" aria-pressed="false">Market cap</button>
+        </div>
+      </div>
+      <div class="tblw"><table class="tbl" id="board-home"></table></div>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="wrap">
+      <div class="hd"><h2>How it works</h2><p class="mut">Raydium runs the market. Bitcoin keeps the date. This site builds the transaction, and your wallet signs it.</p></div>
+      <ol class="figs">
+        <li>
+          <div class="pic" aria-hidden="true"><div class="mini"><div><span>name</span><b>Your coin</b></div><div><span>ticker</span><b>$COIN</b></div><div><span>supply</span><b>21,000,000</b></div><div><span>address</span><b>…BTC</b></div><div class="go">one signature</div></div></div>
+          <span class="n">fig. 01</span><h3>One transaction on Raydium</h3>
+          <p>The mint, its metadata, the bonding curve and your first buy are created together on LaunchLab, with 21 million coins and an address ending in BTC. The transaction is simulated on Solana mainnet before your wallet sees it.</p>
+        </li>
+        <li>
+          <div class="pic" aria-hidden="true"><div class="chain3"><b>record<br>file</b><i>=</i><b>Solana<br>metadata</b><i>=</i><b class="o">Bitcoin<br>block</b></div></div>
+          <span class="n">fig. 02</span><h3>One hash, three places</h3>
+          <p>The coin's record is a small file that names the Bitcoin block it was born at. Its SHA-256 is the last part of the address stored in the coin's Solana metadata, and it is the hash timestamped into a later Bitcoin block.</p>
+        </li>
+        <li>
+          <div class="pic" aria-hidden="true"><svg class="curve" viewBox="0 0 300 120" preserveAspectRatio="none"><path d="M6 112 C120 108 210 78 268 14" fill="none" stroke="#1B1712" stroke-width="1.6"/><path d="M6 112 C120 108 210 78 268 14 L268 112Z" fill="url(#dots)"/><defs><pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".8" fill="#1B1712"/></pattern></defs><rect x="262" y="8" width="12" height="12" fill="#F7931A" stroke="#1B1712"/><line x1="6" y1="112" x2="294" y2="112" stroke="#1B1712"/></svg></div>
+          <span class="n">fig. 03</span><h3>A curve, priced in sats</h3>
+          <p>The coin trades on LaunchLab's constant-product curve, quoted in SOL and shown here in sats. At 85 SOL raised, the liquidity moves to a Raydium pool.</p>
+        </li>
+      </ol>
+      <ol class="route" aria-label="What happens after you sign">
+        <li><h3>Signed</h3><p>Your wallet signs. The coin's own key, found in your browser so its address ends in BTC, signs once and is discarded.</p></li>
+        <li><h3>Live on Solana</h3><p>The coin trades within seconds, on its LaunchLab curve. Its record already names its birth block.</p></li>
+        <li><h3>At the calendars</h3><p>The record's hash is sent to three OpenTimestamps calendars.</p></li>
+        <li><h3>In a Bitcoin block</h3><p>A few hours later the proof leads to a block's Merkle root. It no longer depends on us.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="rec2">
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <div class="hd"><h2>Bitcoin in every coin</h2><p class="mut">No Rune, no inscription, no bridge: the coin trades on Solana. Five things tie it to Bitcoin, and each of them can be checked.</p></div>
+          <ul class="points">
+            <li><b>21,000,000</b><p>Every coin has bitcoin's supply. 79.31 % is sold on the curve and the rest goes to the Raydium pool at graduation.</p></li>
+            <li><b>…BTC</b><p>Every coin's address ends in BTC. Your browser makes keys until one does: about 195,000 tries, a few seconds.</p></li>
+            <li><b>Birth block</b><p>The record carries the hash of the latest Bitcoin block at launch. That hash did not exist before the block, so the record cannot be older.</p></li>
+            <li><b>Seal block</b><p>A few hours later OpenTimestamps folds the record's hash into a Bitcoin transaction. The record sits between two blocks: after one, before the other.</p></li>
+            <li><b>Sats</b><p>Prices, market caps and trades are shown in sats and bitcoin, and a buy can be typed in sats. The curve itself is in SOL.</p></li>
+            <li><b>Check it alone</b><p>Download the record and its .ots file. This page replays both checks in your browser against two public Bitcoin explorers. They prove dates, not that a coin is good.</p></li>
+          </ul>
+        </div>
+        <div class="file">
+          <div class="tabsbar"><span class="on" id="ex-name">record.json</span><span id="ex-tag">example</span></div>
+          <pre id="ex-rec" tabindex="0" aria-label="A coin record"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="hd"><h2>Status</h2><p class="mut" id="st-line">Read from the API when this page loaded.</p></div>
+      <div class="cols2">
+        <div><span class="k">Live</span><ul id="st-live"><li>Launch on Raydium LaunchLab, simulated before signing</li><li>21 million supply, address ending in BTC, birth block in the record</li><li>Buy and sell on the curve, typed and quoted in sats</li><li>Record timestamped into Bitcoin, proof checked in the browser</li></ul></div>
+        <div class="nx"><span class="k">Next</span><ul id="st-next"><li>BTC payouts to holders</li><li>A platform fee account of its own on LaunchLab</li><li>Trading after graduation, from this site</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="token">
+    <div class="wrap">
+      <div class="tok">
+        <div class="l">
+          <h2>$KEYSTONE</h2>
+          <p class="mut">$KEYSTONE launches here, on its own LaunchLab curve, with its own record in Bitcoin. Until it does there is no contract address, and any $KEYSTONE you are offered is not this one.</p>
+          <span class="tag" id="tok-tag">not launched yet</span>
+        </div>
+        <dl class="rows">
+          <div><dt>Ticker</dt><dd>$KEYSTONE</dd></div>
+          <div><dt>Chain</dt><dd>Solana</dd></div>
+          <div><dt>Market</dt><dd>Raydium LaunchLab, then a Raydium pool</dd></div>
+          <div><dt>Supply</dt><dd class="num">21,000,000</dd></div>
+          <div><dt>Address</dt><dd>Will end in BTC</dd></div>
+          <div><dt>Contract</dt><dd id="tok-ca">Not launched yet</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="hd"><h2>Questions</h2></div>
+      <div class="faq">
+        <details><summary>Is there a token on Bitcoin?</summary><p>No. The coin lives on Solana and trades on Raydium. What ties it to Bitcoin: its supply of 21 million, an address ending in BTC, the Bitcoin block named in its record, and the timestamp of that record in a later block. There is no Rune, no inscription and nothing to bridge.</p></details>
+        <details><summary>Why 21 million?</summary><p>It is bitcoin's supply. LaunchLab lets a launch choose its supply; every coin launched here uses 21,000,000, with the proportions of LaunchLab's usual curve: 79.31 % sold on the curve, graduation at 85 SOL.</p></details>
+        <details><summary>Why does every address end in BTC?</summary><p>So a coin launched here can be recognised from its address alone. Before the launch your browser makes Solana keys until one has an address ending in BTC. It takes a few seconds, and the key never leaves your browser.</p></details>
+        <details><summary>What is the birth block?</summary><p>The latest Bitcoin block at the moment you launch. Its height and hash are written in the coin's record. A block's hash cannot be guessed in advance, so the record cannot be older than that block. The timestamp then shows it is not newer than a later block.</p></details>
+        <details><summary>Why are prices in sats if the curve is in SOL?</summary><p>LaunchLab has public curves in SOL, USD1 and one other token, none in bitcoin. Keystone uses the SOL curve and converts every figure with the current SOL and BTC prices. A buy can be typed in sats: it is converted at the current rate and paid in SOL.</p></details>
+        <details><summary>What does a launch cost?</summary><p>About 0.02 SOL for the accounts, paid to Solana and Raydium, plus your first buy if you make one. The exact amount comes from a simulation on mainnet and is shown before you sign.</p></details>
+        <details><summary>What fees do trades pay?</summary><p>Raydium's own: 0.25 % to the protocol, and the fee of the platform account the coin was launched under. Keystone launches under Raydium's default platform for now and adds nothing on top.</p></details>
+        <details><summary>How long until my coin is in a Bitcoin block?</summary><p>Usually a few hours. The calendars batch many hashes into one Bitcoin transaction. Until it confirms, the coin page says "waiting for a block" and the proof holds only the calendars' promise.</p></details>
+        <details><summary>Does Keystone hold my keys or my funds?</summary><p>No. The server builds an unsigned transaction and holds no spending key. Your wallet signs. The new coin's key is made in your browser, signs once, and is thrown away.</p></details>
+        <details><summary>Which wallets work?</summary><p>Any Solana wallet your browser exposes through the Wallet Standard: Phantom, Jupiter, Solflare, Backpack and others. If you have several, the site asks which one to use. On a phone, open this page in your wallet's own browser.</p></details>
+        <details><summary>Can the record be changed later?</summary><p>The file is stored under its own hash, and that hash is in the coin's Solana metadata and in Bitcoin. A changed file would have another hash and would fail all three checks on the coin page.</p></details>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ COINS ============ -->
+<div data-view="coins" class="page" hidden>
+  <div class="wrap">
+    <div class="hd"><h1>Coins</h1><p class="lead">Coins launched here have 21 million units, an address ending in BTC and a Bitcoin proof. Every other coin on a LaunchLab SOL curve can be opened and traded too.</p></div>
+    <form class="find" id="find" novalidate>
+      <label class="skip" for="find-i">Coin address</label>
+      <input class="inp mono" id="find-i" placeholder="Paste a coin address" autocomplete="off" spellcheck="false">
+      <button class="btn line" type="submit">Open</button>
+    </form>
+    <div class="hd row"><div><h2>Launched here</h2></div>
+      <div class="tabs" role="group" aria-label="Sort" id="mine-sort"><button type="button" data-sort="new" aria-pressed="true">New</button><button type="button" data-sort="cap" aria-pressed="false">Market cap</button><button type="button" data-sort="curve" aria-pressed="false">Curve</button></div>
+    </div>
+    <div id="mine-all"></div>
+    <div class="hd row"><div><h2>All of LaunchLab</h2></div>
+      <div class="tabs" role="group" aria-label="Sort" data-board="all"><button type="button" data-sort="trade" aria-pressed="true">Last trade</button><button type="button" data-sort="new" aria-pressed="false">New</button><button type="button" data-sort="cap" aria-pressed="false">Market cap</button></div>
+    </div>
+    <div class="tblw"><table class="tbl" id="board-all"></table></div>
+  </div>
+</div>
+
+<!-- ============ LAUNCH ============ -->
+<div data-view="launch" class="page" hidden>
+  <div class="wrap">
+    <div class="hd"><h1>Launch a coin</h1><p class="lead">One transaction on Raydium LaunchLab. 21,000,000 coins, an address that ends in BTC, and a record that names the Bitcoin block it was born at.</p></div>
+    <p class="note" id="local-note" hidden><b>Local server.</b> This API builds the transaction, simulates it on Solana mainnet and stamps the record, but it does not send anything.</p>
+    <div class="launch">
+      <form class="form" id="lf" novalidate>
+        <fieldset>
+          <legend>The coin</legend>
+          <div class="drop">
+            <label class="box" id="l-box" for="l-img"><span>Add image</span><input id="l-img" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+            <div class="fld"><span class="lb">Image <small>square, resized to 512 px</small></span><p class="hint">PNG, JPEG, WebP or GIF. It is stored under its own hash and named in the record.</p><p class="err" id="e-image" role="alert"></p></div>
+          </div>
+          <div class="g2">
+            <div class="fld"><label for="l-name">Name <small id="c-name">0/32</small></label><input class="inp" id="l-name" name="name" maxlength="32" autocomplete="off" required><p class="err" id="e-name" role="alert"></p></div>
+            <div class="fld"><label for="l-symbol">Ticker <small>1 to 10</small></label><input class="inp mono" id="l-symbol" name="symbol" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" required><p class="err" id="e-symbol" role="alert"></p></div>
+          </div>
+          <div class="fld"><label for="l-desc">Description <small id="c-desc">0/512</small></label><textarea class="inp" id="l-desc" name="description" maxlength="512"></textarea><p class="err" id="e-description" role="alert"></p></div>
+        </fieldset>
+        <fieldset>
+          <legend>Links, optional</legend>
+          <div class="g2">
+            <div class="fld"><label for="l-x">X</label><input class="inp" id="l-x" name="x" type="url" inputmode="url" placeholder="https://x.com/…" autocomplete="off"><p class="err" id="e-x" role="alert"></p></div>
+            <div class="fld"><label for="l-tg">Telegram</label><input class="inp" id="l-tg" name="telegram" type="url" inputmode="url" placeholder="https://t.me/…" autocomplete="off"><p class="err" id="e-telegram" role="alert"></p></div>
+          </div>
+          <div class="fld"><label for="l-web">Website</label><input class="inp" id="l-web" name="website" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><p class="err" id="e-website" role="alert"></p></div>
+        </fieldset>
+        <fieldset>
+          <legend>Your first buy, optional</legend>
+          <div class="fld">
+            <label for="l-buy">Amount <small id="l-buy-sats"></small></label>
+            <div class="amt"><input class="inp" id="l-buy" name="devBuySol" inputmode="decimal" autocomplete="off" value="0"><span>SOL</span></div>
+            <div class="chips" role="group" aria-label="Quick amounts"><button type="button" data-buy="0" aria-pressed="true">None</button><button type="button" data-buy="0.1" aria-pressed="false">0.1</button><button type="button" data-buy="0.5" aria-pressed="false">0.5</button><button type="button" data-buy="1" aria-pressed="false">1</button><button type="button" data-buy="5" aria-pressed="false">5</button></div>
+            <p class="hint">Bought in the same transaction as the launch, at the first price of the curve. Capped at 20 SOL.</p>
+            <p class="err" id="e-devBuySol" role="alert"></p>
+          </div>
+        </fieldset>
+      </form>
+
+      <aside class="sheet" aria-label="Summary">
+        <div class="slip">
+          <header><div class="pic" id="p-pic"></div><div><b id="p-name">Your coin</b><span id="p-sym">$COIN</span></div></header>
+          <dl class="rows">
+            <div><dt>Supply</dt><dd>21,000,000</dd></div>
+            <div><dt>Address</dt><dd id="p-addr">will end in BTC</dd></div>
+            <div><dt>Born at</dt><dd id="p-born">the latest Bitcoin block</dd></div>
+            <div><dt>Market</dt><dd>LaunchLab SOL curve</dd></div>
+            <div><dt>Graduates at</dt><dd id="p-grad">85 SOL</dd></div>
+            <div><dt>First buy</dt><dd id="p-buy">none</dd></div>
+            <div><dt>Cost</dt><dd id="p-cost">about 0.021 SOL</dd></div>
+            <div><dt>Record hash</dt><dd id="p-hash">made when you launch</dd></div>
+          </dl>
+          <div class="act">
+            <button class="btn or wide" id="l-go" type="submit" form="lf">Connect wallet</button>
+            <p class="err fine" id="e-form" role="alert" style="color:var(--down)"></p>
+            <p class="fine" id="l-fine">Nothing is sent until your wallet signs. The cost shown after the check is the one Solana computed.</p>
+          </div>
+          <ol class="steps" id="l-steps" hidden>
+            <li data-s="build"><i></i><div>Build and simulate on Solana mainnet<small></small></div></li>
+            <li data-s="stamp"><i></i><div>Birth block written in the record, hash sent to the Bitcoin calendars<small></small></div></li>
+            <li data-s="sign"><i></i><div>Sign in your wallet<small></small></div></li>
+            <li data-s="send"><i></i><div>Send to Solana<small></small></div></li>
+            <li data-s="live"><i></i><div>Live on Raydium LaunchLab<small></small></div></li>
+          </ol>
+          <div class="pacts" id="l-done" hidden></div>
+        </div>
+        <div class="file" id="l-rec" hidden>
+          <div class="tabsbar"><span class="on">record.json</span><span id="l-rec-h"></span></div>
+          <pre id="l-rec-t" tabindex="0"></pre>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- ============ COIN ============ -->
+<div data-view="coin" class="page" hidden>
+  <div class="wrap" id="coin"></div>
+</div>
+
+<!-- ============ VERIFY ============ -->
+<div data-view="verify" class="page" hidden>
+  <div class="wrap">
+    <div class="hd"><h1>Verify a record</h1><p class="lead">Everything on this page runs in your browser. The Bitcoin block header is read from mempool.space, then blockstream.info.</p></div>
+    <form class="find" id="vf" novalidate>
+      <label class="skip" for="vf-i">Coin address</label>
+      <input class="inp mono" id="vf-i" placeholder="Coin address launched here" autocomplete="off" spellcheck="false">
+      <button class="btn" type="submit">Check this coin</button>
+    </form>
+    <p class="err" id="vf-e" role="alert" style="color:var(--down)"></p>
+    <div class="hd"><h2>Or check two files</h2><p class="mut">A record (.json) and its proof (.ots), from anywhere. Nothing is uploaded.</p></div>
+    <label class="dropzone" id="vz" for="vz-i">Drop a record and its .ots file here, or choose them<input id="vz-i" type="file" multiple accept=".json,.ots,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label>
+    <div class="panel" id="v-out" hidden><header><h2 id="v-title">Result</h2></header><ol class="checks" id="v-checks"></ol></div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#/">%%LOGO%%<span>Keystone</span></a>
+    <span class="fine">Coins are risky. A Bitcoin timestamp proves a date, nothing else.</span>
+    <div class="fl"><a href="#/how">How it works</a><a href="#/verify">Verify</a><a class="ext" href="https://opentimestamps.org" target="_blank" rel="noopener">OpenTimestamps</a><a class="ext" href="https://raydium.io/launchpad/" target="_blank" rel="noopener">Raydium</a>%%SOCIAL%%</div>
+  </div>
+</footer>
+
+<nav class="mnav" aria-label="Main, mobile">
+  <a href="#/" data-nav="home">Home</a><a href="#/coins" data-nav="coins">Coins</a><a href="#/launch" data-nav="launch">Launch</a><a href="#/verify" data-nav="verify">Verify</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
