@@ -132,7 +132,7 @@ function anchorTag(a) {
 }
 // The official token, once its address is written in the page (data-ca on <html>, from site/links.json). It leads every
 // list of coins, whatever the sort, marked "Official token" and shown with the Keystone logo. If it was launched here it keeps its Bitcoin tags; if it
-// was not, the card says so; if it is not on a LaunchLab curve at all, the card only opens its address on Solscan.
+// is not on a LaunchLab curve at all, the card only opens its address on Solscan.
 const PIN = document.documentElement.dataset.ca || "";
 async function pinned(list) {
   if (!PIN) return list;
@@ -144,7 +144,7 @@ function cards(list) {
   return '<div class="cards">' + list.map((c) => {
     const m = c.market, pin = c.mint === PIN, src = pin ? "assets/avatar.png" : img(c.image);
     const fig = (k, v) => '<div class="fig"><span>' + k + "</span><b>" + v + "</b></div>";
-    return '<a class="card' + (pin ? " pin" : "") + '" ' + (c.off ? 'target="_blank" rel="noopener" href="' + SOLSCAN + "/token/" + esc(c.mint) + '"' : 'href="#/coin/' + esc(c.mint) + '"') + '><div class="pic">' + (src ? '<img loading="lazy" src="' + esc(src) + '" alt="" onerror="this.remove()">' : "") + (pin ? '<span class="tag own">Official token</span>' : "") + (c.here ? anchorTag(c.anchor) : pin ? '<span class="tag">not launched here</span>' : "") + '</div><div class="bd"><div class="nm"><b>' + esc(c.name) + "</b><span>$" + esc(c.symbol) + "</span></div>" +
+    return '<a class="card' + (pin ? " pin" : "") + '" ' + (c.off ? 'target="_blank" rel="noopener" href="' + SOLSCAN + "/token/" + esc(c.mint) + '"' : 'href="#/coin/' + esc(c.mint) + '"') + '><div class="pic">' + (src ? '<img loading="lazy" src="' + esc(src) + '" alt="" onerror="this.remove()">' : "") + (pin ? '<span class="tag own">Official token</span>' : "") + (c.here ? anchorTag(c.anchor) : "") + '</div><div class="bd"><div class="nm"><b>' + esc(c.name) + "</b><span>$" + esc(c.symbol) + "</span></div>" +
       (c.off ? fig("address", short(c.mint)) + fig("open on", "Solscan ↗")
         : (c.here ? fig("born at block", c.born ? nf(c.born.height) : "…") : "") + fig("market cap", m ? btc(m.capBtc) : "…") + '<div class="bar' + (m && m.status !== "curve" ? " done" : "") + '"><i style="width:' + (m ? Math.round(m.progress * 100) : 0) + '%"></i></div>' + fig(m && m.status !== "curve" ? "graduated" : "curve", m ? pct(m.progress) : "…")) + "</div></a>";
   }).join("") + "</div>";
@@ -496,7 +496,7 @@ function enterCoin(mint) {
       '<button class="btn or wide" id="c-go" type="button">Connect wallet</button><p class="fine" id="c-msg" role="status"></p></div></section>' +
       '<section class="panel" id="c-proof"><header><h2>Bitcoin proof</h2><button class="btn sm line" id="c-recheck" type="button">Check again</button></header><ol class="checks" id="c-checks"></ol><div class="pacts" id="c-files"></div></section>' +
       "</div></div>";
-    el("tags").innerHTML = (own ? '<span class="tag in">Official token</span>' : "") + (d.here ? anchorTag(d.anchor) : '<span class="tag">not launched here · no Bitcoin proof</span>') +
+    el("tags").innerHTML = (own ? '<span class="tag in">Official token</span>' : "") + (d.here ? anchorTag(d.anchor) : own ? "" : '<span class="tag">not launched here · no Bitcoin proof</span>') +
       ["x", "telegram", "website"].map((k) => (https(links[k]) ? '<a class="tag ext" target="_blank" rel="noopener nofollow" href="' + esc(links[k]) + '">' + (k === "x" ? "X" : k) + "</a>" : "")).join("") +
       '<a class="tag ext" target="_blank" rel="noopener" href="' + SOLSCAN + "/token/" + esc(d.mint) + '">Solscan</a>';
     $(".sides", root).addEventListener("click", (e) => { const b = e.target.closest("[data-side]"); if (b) { C.side = b.dataset.side; el("amt").value = ""; sideUi(); } });
@@ -567,7 +567,7 @@ function enterCoin(mint) {
     el("cap").innerHTML = m ? btc(m.capBtc) + "<small>" + usd(m.capUsd) + "</small>" : "…";
     el("raised").innerHTML = m ? sig(m.raisedSol, 4) + " SOL<small>" + btc(m.raisedBtc) + " of " + btc(m.targetBtc) + "</small>" : "…";
     const a = d.anchor;
-    el("btc").innerHTML = !d.here ? "no proof<small>not launched here</small>" : (d.born ? "born " + nf(d.born.height) : "block …") + "<small>" + (a.state === "anchored" ? "sealed in block " + nf(a.height) : a.state === "pending" ? "seal waiting for a block" : "seal queued") + "</small>";
+    el("btc").innerHTML = !d.here ? "no proof<small>" + (d.mint === PIN ? "official token" : "not launched here") + "</small>" : (d.born ? "born " + nf(d.born.height) : "block …") + "<small>" + (a.state === "anchored" ? "sealed in block " + nf(a.height) : a.state === "pending" ? "seal waiting for a block" : "seal queued") + "</small>";
     if (m) {
       el("bar").className = "bar" + (m.status !== "curve" ? " done" : ""); $("i", el("bar")).style.width = Math.round(m.progress * 100) + "%";
       el("status").textContent = m.status === "curve" ? "on the curve" : m.status === "migrating" ? "moving to its pool" : "graduated";
