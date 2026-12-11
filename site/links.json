@@ -1,4 +1,6 @@
 {
   "x": "https://x.com/Keystone__btc",
-  "github": "https://github.com/Keystone121/keystone"
+  "github": "https://github.com/Keystone121/keystone",
+  "ca": "9pk8nz8SWVvDW6tPz4dDTW7pQrZ7oYY6TWA8fmURqBTC",
+  "caExternal": true
 }

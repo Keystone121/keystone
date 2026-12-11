@@ -130,15 +130,28 @@ function anchorTag(a) {
   if (!a) return "";
   return a.state === "anchored" ? '<span class="tag in">sealed · block ' + nf(a.height) + "</span>" : '<span class="tag wait">seal waiting for a block</span>';
 }
+// The official token, once its address is written in the page (data-ca on <html>, from site/links.json). It leads every
+// list of coins, whatever the sort, marked "Official token" and shown with the Keystone logo. If it was launched here it keeps its Bitcoin tags; if it
+// was not, the card says so; if it is not on a LaunchLab curve at all, the card only opens its address on Solscan.
+const PIN = document.documentElement.dataset.ca || "";
+async function pinned(list) {
+  if (!PIN) return list;
+  let own = list.find((c) => c.mint === PIN);
+  if (!own) { const c = await api("/v1/coins/" + PIN).catch(() => null); own = c && !c.draft ? c : { mint: PIN, name: "Keystone", symbol: "KEYSTONE", off: true }; }
+  return [own, ...list.filter((c) => c.mint !== PIN)];
+}
 function cards(list) {
   return '<div class="cards">' + list.map((c) => {
-    const m = c.market, src = img(c.image);
-    return '<a class="card" href="#/coin/' + esc(c.mint) + '"><div class="pic">' + (src ? '<img loading="lazy" src="' + esc(src) + '" alt="" onerror="this.remove()">' : "") + anchorTag(c.anchor) + '</div><div class="bd"><div class="nm"><b>' + esc(c.name) + "</b><span>$" + esc(c.symbol) + '</span></div><div class="fig"><span>born at block</span><b>' + (c.born ? nf(c.born.height) : "…") + '</b></div><div class="fig"><span>market cap</span><b>' + (m ? btc(m.capBtc) : "…") + '</b></div><div class="bar' + (m && m.status !== "curve" ? " done" : "") + '"><i style="width:' + (m ? Math.round(m.progress * 100) : 0) + '%"></i></div><div class="fig"><span>' + (m && m.status !== "curve" ? "graduated" : "curve") + "</span><b>" + (m ? pct(m.progress) : "…") + "</b></div></div></a>";
+    const m = c.market, pin = c.mint === PIN, src = pin ? "assets/avatar.png" : img(c.image);
+    const fig = (k, v) => '<div class="fig"><span>' + k + "</span><b>" + v + "</b></div>";
+    return '<a class="card' + (pin ? " pin" : "") + '" ' + (c.off ? 'target="_blank" rel="noopener" href="' + SOLSCAN + "/token/" + esc(c.mint) + '"' : 'href="#/coin/' + esc(c.mint) + '"') + '><div class="pic">' + (src ? '<img loading="lazy" src="' + esc(src) + '" alt="" onerror="this.remove()">' : "") + (pin ? '<span class="tag own">Official token</span>' : "") + (c.here ? anchorTag(c.anchor) : pin ? '<span class="tag">not launched here</span>' : "") + '</div><div class="bd"><div class="nm"><b>' + esc(c.name) + "</b><span>$" + esc(c.symbol) + "</span></div>" +
+      (c.off ? fig("address", short(c.mint)) + fig("open on", "Solscan ↗")
+        : (c.here ? fig("born at block", c.born ? nf(c.born.height) : "…") : "") + fig("market cap", m ? btc(m.capBtc) : "…") + '<div class="bar' + (m && m.status !== "curve" ? " done" : "") + '"><i style="width:' + (m ? Math.round(m.progress * 100) : 0) + '%"></i></div>' + fig(m && m.status !== "curve" ? "graduated" : "curve", m ? pct(m.progress) : "…")) + "</div></a>";
   }).join("") + "</div>";
 }
 const EMPTY = '<div class="empty"><h3>No coin has been launched here yet.</h3><p>The first one will appear here with the Bitcoin block it was born at, then, a few hours later, the block that seals its record.</p><a class="btn or" href="#/launch">Launch the first coin</a></div>';
 async function mine(el, sort = "new", limit = 12) {
-  try { const r = await api("/v1/coins?sort=" + sort + "&limit=" + limit); el.innerHTML = r.coins.length ? cards(r.coins) : EMPTY; return r; }
+  try { const r = await api("/v1/coins?sort=" + sort + "&limit=" + limit); r.coins = await pinned(r.coins); el.innerHTML = r.coins.length ? cards(r.coins) : EMPTY; return r; }
   catch (e) { if (!el.innerHTML) el.innerHTML = '<div class="empty"><p>' + esc(e.message) + "</p></div>"; return null; }
 }
 async function board(table, sort, limit) {
@@ -464,7 +477,7 @@ function enterCoin(mint) {
   const el = (id) => $("#c-" + id, root);
 
   function build(d) {
-    C.built = true; const src = img(d.image) || https(d.image), links = d.links || {};
+    C.built = true; const own = d.mint === PIN, src = own ? "assets/avatar.png" : img(d.image) || https(d.image), links = d.links || {};
     C.u = d.market ? per(d.market) : d.here ? 1 : 1e6; const one = C.u === 1 ? "1 coin" : "1M coins";
     document.title = "$" + d.symbol + " · Keystone";
     root.innerHTML =
@@ -483,7 +496,7 @@ function enterCoin(mint) {
       '<button class="btn or wide" id="c-go" type="button">Connect wallet</button><p class="fine" id="c-msg" role="status"></p></div></section>' +
       '<section class="panel" id="c-proof"><header><h2>Bitcoin proof</h2><button class="btn sm line" id="c-recheck" type="button">Check again</button></header><ol class="checks" id="c-checks"></ol><div class="pacts" id="c-files"></div></section>' +
       "</div></div>";
-    el("tags").innerHTML = (d.here ? anchorTag(d.anchor) : '<span class="tag">not launched here · no Bitcoin proof</span>') +
+    el("tags").innerHTML = (own ? '<span class="tag in">Official token</span>' : "") + (d.here ? anchorTag(d.anchor) : '<span class="tag">not launched here · no Bitcoin proof</span>') +
       ["x", "telegram", "website"].map((k) => (https(links[k]) ? '<a class="tag ext" target="_blank" rel="noopener nofollow" href="' + esc(links[k]) + '">' + (k === "x" ? "X" : k) + "</a>" : "")).join("") +
       '<a class="tag ext" target="_blank" rel="noopener" href="' + SOLSCAN + "/token/" + esc(d.mint) + '">Solscan</a>';
     $(".sides", root).addEventListener("click", (e) => { const b = e.target.closest("[data-side]"); if (b) { C.side = b.dataset.side; el("amt").value = ""; sideUi(); } });

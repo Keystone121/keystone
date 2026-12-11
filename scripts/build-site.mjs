@@ -12,7 +12,8 @@ const site = (process.env.PAD_SITE_URL || "").replace(/\/+$/, "");
 // with its paper removed, and proof/assets/icon.png is the same on paper for the favicon (node logos/proof/make-site-images.mjs).
 const mark = '<img src="assets/logo.png" width="31" height="31" alt="">';
 
-// X and GitHub in the bar and the footer. site/links.json holds the two addresses; without a repository the GitHub
+// X and GitHub in the bar and the footer. site/links.json holds the two addresses, and "ca", the contract address of
+// $KEYSTONE once it is launched (node scripts/set-ca.mjs <address> checks it and writes it); without a repository the GitHub
 // icon opens the sources published with the site, and without an account the X icon is shown but leads nowhere.
 const links = JSON.parse(await readFile(join(src, "links.json"), "utf8"));
 const XP = "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z";
@@ -22,9 +23,24 @@ const okUrl = (u) => typeof u === "string" && u.startsWith("https://") && !/[\s"
 const social = (okUrl(links.x) ? '<a class="ico" href="' + links.x + '" target="_blank" rel="noopener" aria-label="Keystone on X" title="X">' + svg(XP) + "</a>" : '<span class="ico off" role="img" aria-label="X account, soon" title="X account, soon">' + svg(XP) + "</span>")
   + (okUrl(links.github) ? '<a class="ico" href="' + links.github + '" target="_blank" rel="noopener" aria-label="Keystone on GitHub" title="GitHub">' + svg(GP) + "</a>" : '<a class="ico" href="source/" aria-label="Source code" title="Source code">' + svg(GP) + "</a>");
 
+// The contract address of $KEYSTONE. Empty until the coin is launched: the bar then shows nothing and the token section
+// says so. Once set, the bar carries a box that copies the address, and the token section links to the coin's page.
+const ca = typeof links.ca === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(links.ca) ? links.ca : "";
+const CP = "M9 9V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-4v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Zm2 0h2a2 2 0 0 1 2 2v2h4V5h-8ZM5 11v8h8v-8Z";
+const caBar = ca ? '<button class="ca" type="button" data-copy="' + ca + '" title="Copy the $KEYSTONE contract address: ' + ca + '" aria-label="Copy the $KEYSTONE contract address, ' + ca + '"><b>CA</b><span>' + ca.slice(0, 4) + "…" + ca.slice(-4) + "</span>" + svg(CP) + "</button>" : "";
+// Three states: not launched yet; launched here (its own curve and Bitcoin record); or launched somewhere else and
+// only named here as the official token ("caExternal": true), in which case nothing is said of its supply or its record.
+const ext = !!ca && links.caExternal === true, row = (k, v, c) => "<div><dt>" + k + "</dt><dd" + (c ? ' class="num"' : "") + ">" + v + "</dd></div>";
+const copyCa = '<button type="button" class="mono cabtn" data-copy="' + ca + '" title="Copy the contract address">' + ca + " ⧉</button>";
+const tok = ext
+  ? { note: "$KEYSTONE is the official token of Keystone. The address below is the only one; any other $KEYSTONE is not this one. It was not launched through this site, so it has no Bitcoin record here.", tag: '<span class="tag in">official token</span>', rows: "", ca: copyCa }
+  : ca
+    ? { note: "$KEYSTONE is live on its own LaunchLab curve, with its own record in Bitcoin. The address below is the only one; any other $KEYSTONE is not this one.", tag: '<a class="tag in" href="#/coin/' + ca + '">official token · open the coin</a>', rows: row("Market", "Raydium LaunchLab, then a Raydium pool") + row("Supply", "21,000,000", true) + row("Address", "Ends in BTC"), ca: copyCa }
+    : { note: "$KEYSTONE is the official token of Keystone. It is not launched yet: until it is there is no contract address, and any $KEYSTONE you are offered is not this one.", tag: '<span class="tag">not launched yet</span>', rows: "", ca: "Not launched yet" };
+
 await mkdir(assets, { recursive: true });
 const [html, css] = await Promise.all([readFile(join(src, "index.html"), "utf8"), readFile(join(src, "style.css"), "utf8")]);
-const page = html.replace("%%STYLE%%", () => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*/g, "\n").trim()).replaceAll("%%LOGO%%", mark).replaceAll("%%SOCIAL%%", social).replace("%%OG%%", (site ? site + "/" : "") + "assets/banner.jpg");
+const page = html.replace("%%STYLE%%", () => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*/g, "\n").trim()).replaceAll("%%LOGO%%", mark).replaceAll("%%SOCIAL%%", social).replace("%%CA%%", caBar).replace("%%CAVAL%%", ca).replace("%%TOKNOTE%%", tok.note).replace("%%TOKTAG%%", tok.tag).replace("%%TOKROWS%%", tok.rows).replace("%%TOKCA%%", tok.ca).replace("%%OG%%", (site ? site + "/" : "") + "assets/banner.jpg");
 if (/%%[A-Z]+%%/.test(page)) throw new Error("a placeholder was left in the page");
 await writeFile(join(out, "index.html"), page);
 await copyFile(join(src, "app.js"), join(assets, "app.js"));

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ca="%%CAVAL%%">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -30,6 +30,7 @@
       <a href="#/how" data-nav="how">How it works</a>
     </nav>
     <div class="right">
+      %%CA%%
       %%SOCIAL%%
       <button class="btn sm line" id="wallet" type="button">Connect wallet</button>
     </div>
@@ -166,16 +167,14 @@
       <div class="tok">
         <div class="l">
           <h2>$KEYSTONE</h2>
-          <p class="mut">$KEYSTONE launches here, on its own LaunchLab curve, with its own record in Bitcoin. Until it does there is no contract address, and any $KEYSTONE you are offered is not this one.</p>
-          <span class="tag" id="tok-tag">not launched yet</span>
+          <p class="mut">%%TOKNOTE%%</p>
+          %%TOKTAG%%
         </div>
         <dl class="rows">
           <div><dt>Ticker</dt><dd>$KEYSTONE</dd></div>
           <div><dt>Chain</dt><dd>Solana</dd></div>
-          <div><dt>Market</dt><dd>Raydium LaunchLab, then a Raydium pool</dd></div>
-          <div><dt>Supply</dt><dd class="num">21,000,000</dd></div>
-          <div><dt>Address</dt><dd>Will end in BTC</dd></div>
-          <div><dt>Contract</dt><dd id="tok-ca">Not launched yet</dd></div>
+          %%TOKROWS%%
+          <div><dt>Contract</dt><dd>%%TOKCA%%</dd></div>
         </dl>
       </div>
     </div>
