@@ -342,7 +342,8 @@
         <div><dt>/v1/coins/{mint}/record.json</dt><dd>The record itself, byte for byte.</dd></div>
         <div><dt>/v1/coins/{mint}/proof.ots</dt><dd>Its OpenTimestamps proof, to check with any OpenTimestamps tool.</dd></div>
         <div><dt>/v1/coins/{mint}/trades</dt><dd>Latest trades on the curve, from Raydium.</dd></div>
-        <div><dt>/v1/coins/{mint}/candles</dt><dd>Price candles. <i>interval</i> 1m, 5m or 1h.</dd></div>
+        <div><dt>/v1/coins/{mint}/candles</dt><dd>Price candles, on the curve then in the Raydium pool. <i>interval</i> 1m, 5m or 1h.</dd></div>
+        <div><dt>/v1/coins/{mint}/price</dt><dd>The price right now, in SOL and in sats: the curve's, or the Raydium pool's once the coin left it.</dd></div>
         <div><dt>/v1/quote</dt><dd>A price on the curve, in SOL and in sats. <i>mint</i>, <i>side</i> buy or sell, <i>amount</i> (SOL to buy, coins to sell).</dd></div>
         <div><dt>/v1/board</dt><dd>All of LaunchLab, from Raydium's index. <i>sort</i>, <i>limit</i>.</dd></div>
         <div><dt>/v1/activity</dt><dd>What just happened here: launches, trades, anchors, new Bitcoin blocks.</dd></div>
@@ -365,7 +366,7 @@
     <section class="panel">
       <header><h2>Good to know</h2></header>
       <dl class="routes apinote">
-        <div><dt>Limits</dt><dd>Per minute and per address: quote 120, wallet 60, trade 40, send 30, launch 6.</dd></div>
+        <div><dt>Limits</dt><dd>Per minute and per address: quote 120, price 90, wallet 60, trade 40, send 30, launch 6.</dd></div>
         <div><dt>Errors</dt><dd>A 4xx or 5xx status with { "error": { "code", "message" } }.</dd></div>
         <div><dt>Not covered yet</dt><dd>Trading after a coin leaves its curve: quote and trade answer 409 "graduated".</dd></div>
         <div><dt>Source</dt><dd><a class="ext" id="api-src" href="source/" target="_blank" rel="noopener">lib/app.mjs, in the open</a></dd></div>

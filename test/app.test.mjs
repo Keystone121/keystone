@@ -48,7 +48,10 @@ function world({ broadcast = false } = {}) {
     verify: async (f, h) => (f[0] === 2 && realOts.hex(f.slice(1)) === h ? { ok: true, state: "anchored", digest: h, height: 979400, blockHash: "00".repeat(32), merkleRoot: "ab".repeat(32), time: 1796770000 } : { ok: false, state: "pending", digest: h }),
   };
   const btc = { now: async () => ({ tip: w.tip, blocks: [{ height: 979337, hash: "00".repeat(32), time: 1796766274, txs: 10 }], blocksSource: "test", fee: { next: 2 }, btcUsd: 50000, solUsd: 50, priceSources: {}, satsPerSol: 100000 }) };
-  const ray = { board: async () => [{ mint: "X", capUsd: 100 }], byMints: async () => ({}), trades: async () => [{ sig: "s", owner: "o", time: 1796766100, side: "buy", tokens: 10, sol: 0.5 }], candles: async () => [] };
+  const ray = {
+    board: async () => [{ mint: "X", capUsd: 100 }], byMints: async () => w.index || {}, trades: async () => [{ sig: "s", owner: "o", time: 1796766100, side: "buy", tokens: 10, sol: 0.5 }], candles: async () => w.candles || [],
+    amm: async (id) => (w.amm ? { id, ...w.amm } : null), ammCandles: async () => w.ammCandles || null, ammTrades: async () => w.ammTrades || null,
+  };
   const cfg = { publicUrl: "https://pad.example", broadcast, maxDevBuySol: 20, anchorEveryMs: 240000 };
   const store = memoryStore();
   const app = createApp({ cfg, store, chain, btc, ray, ots, now: () => w.clock });
@@ -240,4 +243,29 @@ test("birth block: the record names the latest Bitcoin block, and the check comp
   assert.equal(r.status, 503); assert.equal(r.json.error.code, "bitcoin-away", "no birth block, no launch");
   const h = (await call("GET", "/v1/health")).json;
   assert.equal(h.rules.supply, 21000000); assert.equal(h.rules.addressSuffix, "BTC");
+});
+
+test("live price: the curve's on the curve, the Raydium pool's after it, with one history", async () => {
+  const { call, w } = world(); const m = key();
+  w.pools[m] = curve();
+  const p = (await call("GET", "/v1/coins/" + m + "/price")).json;
+  assert.equal(p.status, "curve"); assert.equal(p.priceSol, 0.00000003); assert.equal(Math.round(p.satsPerCoin * 1e6), 3000); assert.match(p.source, /curve/);
+  assert.equal((await call("GET", "/v1/coins/" + key() + "/price")).status, 404);
+  // Off the curve: the pool the coin moved to gives the price, the candles and the trades.
+  w.pools[m] = curve({ status: "graduated", priceSol: 0.0000004 });
+  w.index = { [m]: { ammId: "Amm1" } }; w.amm = { priceSol: 0.0000001, solReserve: 50, tokenReserve: 5e8, volumeUsdDay: 9 };
+  w.candles = [{ t: 100, o: 1, h: 2, l: 1, c: 2 }, { t: 400, o: 2, h: 4, l: 2, c: 4 }];
+  w.ammCandles = [{ t: 400, o: 4, h: 5, l: 3, c: 3 }, { t: 700, o: 3, h: 3, l: 1, c: 1 }];
+  w.ammTrades = [{ sig: "p", owner: "o", time: 1796766200, side: "sell", tokens: 5, sol: 0.1 }];
+  const g = (await call("GET", "/v1/coins/" + m + "/price")).json;
+  assert.equal(g.status, "graduated"); assert.equal(g.priceSol, 0.0000001); assert.equal(g.source, "raydium pool");
+  const c = (await call("GET", "/v1/coins/" + m)).json;
+  assert.equal(c.market.priceSol, 0.0000001); assert.equal(c.market.capSol, 100); assert.equal(c.market.pool.id, "Amm1");
+  const k = (await call("GET", "/v1/coins/" + m + "/candles")).json.candles;
+  assert.deepEqual(k, [{ t: 100, o: 1, h: 2, l: 1, c: 2 }, { t: 400, o: 2, h: 5, l: 2, c: 3 }, { t: 700, o: 3, h: 3, l: 1, c: 1 }]);
+  const tr = (await call("GET", "/v1/coins/" + m + "/trades")).json.trades;
+  assert.equal(tr[0].sig, "p"); assert.equal(tr[0].sats, 10000); assert.equal(tr[1].sig, "s");
+  // The pool's index is away: the coin is still read, at the last price of its curve.
+  w.amm = null;
+  assert.equal((await call("GET", "/v1/coins/" + m + "/price")).json.priceSol, 0.0000004);
 });

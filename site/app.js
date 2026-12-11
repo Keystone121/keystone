@@ -449,11 +449,11 @@ $("#lf").addEventListener("click", (e) => { const b = e.target.closest("[data-bu
 function enterLaunch() { preview(); walletUi(); addrUi(); if (!S.health) status().catch(() => {}); }
 
 /* ---------- one coin ---------- */
-function candles(cv, rows, k) {
+function candles(cv, rows, k, hover = null) {
   const dpr = Math.min(2, devicePixelRatio || 1), box = cv.getBoundingClientRect(), W = box.width, H = box.height, ctx = cv.getContext("2d");
   cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  const padR = 70, padT = 12, padB = 24, step = 8, data = rows.slice(-Math.max(10, Math.floor((W - padR - 8) / step))).map((d) => ({ ...d, h: Math.max(d.o, d.h, d.l, d.c), l: Math.min(d.o, d.h, d.l, d.c) }));
-  let lo = Math.min(...data.map((d) => d.l)), hi = Math.max(...data.map((d) => d.h)); if (hi === lo) { hi *= 1.05; lo *= 0.95; } const span = hi - lo; hi += span * 0.06; lo -= span * 0.06;
+  const padR = 70, padT = 24, padB = 24, step = 8, data = rows.slice(-Math.max(10, Math.floor((W - padR - 8) / step))).map((d) => ({ ...d, h: Math.max(d.o, d.h, d.l, d.c), l: Math.min(d.o, d.h, d.l, d.c) }));
+  let lo = Math.min(...data.map((d) => d.l)), hi = Math.max(...data.map((d) => d.h)); if (hi === lo) { hi *= 1.05; lo *= 0.95; } const span = hi - lo; hi += span * 0.06; lo = Math.max(0, lo - span * 0.06);
   const y = (v) => padT + ((hi - v) / (hi - lo)) * (H - padT - padB), ink = "#1B1712";
   ctx.font = '11.5px "DM Mono",monospace'; ctx.textBaseline = "middle";
   for (let i = 0; i <= 4; i++) { const v = lo + ((hi - lo) * i) / 4, yy = Math.round(y(v)) + 0.5; ctx.strokeStyle = "rgba(27,23,18,.14)"; ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W - padR, yy); ctx.stroke(); ctx.fillStyle = "#75674F"; ctx.fillText(sig(v * k), W - padR + 8, yy); }
@@ -466,6 +466,14 @@ function candles(cv, rows, k) {
   ctx.setLineDash([3, 3]); ctx.strokeStyle = ink; ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W - padR, ly); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle = "#F7931A"; ctx.fillRect(W - padR + 2, ly - 10, padR - 4, 20); ctx.strokeStyle = ink; ctx.strokeRect(W - padR + 2.5, ly - 9.5, padR - 5, 19); ctx.fillStyle = ink; ctx.fillText(sig(lastC * k), W - padR + 8, ly);
   ctx.fillStyle = "#75674F"; ctx.textBaseline = "alphabetic"; ctx.fillText(when(data[0].t).slice(5, 16), 6, H - 6); const e = when(data[data.length - 1].t).slice(5, 16); ctx.fillText(e, W - padR - ctx.measureText(e).width - 4, H - 6);
+  // The candle under the pointer: a line, and its four prices on the top band.
+  const hv = hover != null ? data[Math.max(0, Math.min(data.length - 1, hover))] : null;
+  if (hv) {
+    const i = data.indexOf(hv), x = Math.round(6 + i * step + step / 2) + 0.5;
+    ctx.strokeStyle = "rgba(27,23,18,.5)"; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = ink; ctx.fillText(when(hv.t).slice(5, 16) + "   O " + sig(hv.o * k) + "   H " + sig(hv.h * k) + "   L " + sig(hv.l * k) + "   C " + sig(hv.c * k), 6, 14);
+  }
+  return { n: data.length, step, x: 6 + (data.length - 1) * step + step / 2, y: y(lastC) };
 }
 
 function enterCoin(mint) {
@@ -485,7 +493,7 @@ function enterCoin(mint) {
       (d.draft ? '<p class="note"><b>Draft.</b> This coin was built and simulated here, and its record was stamped, but its transaction was never sent. It is not on Solana.</p>' : "") +
       '<dl class="kpis"><div><dt>Price, ' + one + '</dt><dd id="c-price">…</dd></div><div><dt>Market cap</dt><dd id="c-cap">…</dd></div><div><dt>Raised on the curve</dt><dd id="c-raised">…</dd></div><div><dt>Bitcoin</dt><dd id="c-btc">…</dd></div></dl>' +
       '<div class="cgrid"><div>' +
-      '<section class="panel"><header><h2>Price, in sats per ' + one + '</h2><div class="tabs" id="c-int" role="group" aria-label="Interval"><button type="button" data-sort="1m" aria-pressed="false">1m</button><button type="button" data-sort="5m" aria-pressed="true">5m</button><button type="button" data-sort="1h" aria-pressed="false">1h</button></div></header><div class="in"><div class="chart"><canvas id="c-chart" role="img" aria-label="Price chart"></canvas><p class="msg" id="c-chartmsg">Reading trades…</p></div></div></section>' +
+      '<section class="panel"><header><h2>Price, in sats per ' + one + '</h2><span class="tag livemark" id="c-live" title="The price is read every 3 seconds">Live</span><div class="tabs" id="c-int" role="group" aria-label="Interval"><button type="button" data-sort="1m" aria-pressed="false">1m</button><button type="button" data-sort="5m" aria-pressed="true">5m</button><button type="button" data-sort="1h" aria-pressed="false">1h</button></div></header><div class="in"><div class="chart"><canvas id="c-chart" role="img" aria-label="Price chart, updated live"></canvas><i class="dot" id="c-dot" hidden></i><p class="msg" id="c-chartmsg">Reading trades…</p></div></div></section>' +
       '<section class="panel"><header><h2>Bonding curve</h2><span class="tag" id="c-status"></span></header><div class="in curvebox"><div class="bar" id="c-bar"><i></i></div><p><span id="c-curve1"></span><span id="c-curve2"></span></p></div></section>' +
       '<section class="panel"><header><h2>Trades</h2><span class="k">from Raydium</span></header><ol class="trades" id="c-trades"><li class="mut">Reading…</li></ol></section>' +
       (d.description ? '<section class="panel"><header><h2>About</h2></header><div class="in about">' + esc(d.description) + "</div></section>" : "") +
@@ -505,7 +513,10 @@ function enterCoin(mint) {
     el("unit").addEventListener("click", () => { if (C.side !== "buy" || !C.d.satsPerSol) return; C.unit = C.unit === "sats" ? "SOL" : "sats"; el("amt").value = ""; sideUi(); });
     el("go").addEventListener("click", trade);
     el("recheck").addEventListener("click", () => proof(true));
-    tabs(el("int"), (s) => { C.interval = s; chart(); });
+    tabs(el("int"), (s) => { C.interval = s; C.rows = null; C.shown = null; chart(); });
+    const cv = el("chart"), at = (e) => { if (!C.geo) return; const i = Math.max(0, Math.min(C.geo.n - 1, Math.floor((e.clientX - cv.getBoundingClientRect().left - 6) / C.geo.step))); if (i !== C.hover) { C.hover = i; paint(); } };
+    cv.addEventListener("pointermove", at); cv.addEventListener("pointerdown", at);
+    cv.addEventListener("pointerleave", () => { if (C.hover != null) { C.hover = null; paint(); } });
     sideUi(); proof(false);
   }
   function sideUi() {
@@ -561,7 +572,7 @@ function enterCoin(mint) {
     if (S.coin !== C) return;
     const first = !C.built; C.d = d; if (first) { build(d); C.wallet(); chart(); trades(); }
     const m = d.market;
-    el("price").innerHTML = m ? sats(m.satsPerCoin != null ? m.satsPerCoin * C.u : m.satsPerMillion) : "not on Solana";
+    if (!C.live || !m) el("price").innerHTML = m ? sats(m.satsPerCoin != null ? m.satsPerCoin * C.u : m.satsPerMillion) : "not on Solana";
     const tip = S.m && S.m.tip ? S.m.tip.height : null;
     el("age").textContent = d.launched ? ago(d.launched) + " old" + (d.born && tip ? " · " + nf(Math.max(0, tip - d.born.height)) + " block" + (tip - d.born.height === 1 ? "" : "s") : "") : "";
     el("cap").innerHTML = m ? btc(m.capBtc) + "<small>" + usd(m.capUsd) + "</small>" : "…";
@@ -582,12 +593,44 @@ function enterCoin(mint) {
     const r = await api("/v1/coins/" + mint + "/candles?interval=" + C.interval + "&limit=200").catch(() => null);
     if (S.coin !== C) return;
     if (!r || !r.candles.length || !r.satsPerSol) { cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); msg.hidden = false; msg.textContent = !r ? "The price history did not load." : !r.candles.length ? "No trade yet. The chart starts with the first one." : "The SOL and BTC prices did not load."; return; }
-    msg.hidden = true; C.rows = r.candles; C.k = r.satsPerSol * C.u; candles(cv, C.rows, C.k);
+    msg.hidden = true; C.rows = r.candles; C.k = r.satsPerSol * C.u; fold(C.live); if (C.shown == null) C.shown = C.rows[C.rows.length - 1].c; paint();
+  }
+  // The live price goes into the candle of the current interval; a new interval opens a new candle at the last close.
+  function fold(v) {
+    const rows = C.rows; if (!rows || !rows.length || !(v > 0)) return;
+    const sec = { "1m": 60, "5m": 300, "1h": 3600 }[C.interval] || 300, b = Math.floor(Date.now() / 1000 / sec) * sec, last = rows[rows.length - 1];
+    if (b > last.t) rows.push({ t: b, o: last.c, h: Math.max(last.c, v), l: Math.min(last.c, v), c: v });
+    else { last.c = v; last.h = Math.max(last.h, v); last.l = Math.min(last.l, v); }
+  }
+  function paint() {
+    const cv = el("chart"), dot = el("dot"); if (!cv || !C.rows || !C.rows.length) { if (dot) dot.hidden = true; return; }
+    const rows = C.rows.slice(), last = { ...rows[rows.length - 1] };
+    if (C.shown > 0) { last.c = C.shown; last.h = Math.max(last.h, C.shown); last.l = Math.min(last.l, C.shown); }
+    rows[rows.length - 1] = last; C.geo = candles(cv, rows, C.k, C.hover);
+    dot.hidden = false; dot.style.transform = "translate(" + C.geo.x + "px," + C.geo.y + "px)";
+  }
+  // The last price slides to its new place instead of jumping.
+  function glide(to) {
+    const from = C.shown > 0 ? C.shown : to, t0 = performance.now(); cancelAnimationFrame(C.raf);
+    if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) { C.shown = to; paint(); return; }
+    const step = (t) => { if (S.coin !== C) return; const p = Math.min(1, (t - t0) / 450); C.shown = from + (to - from) * (1 - Math.pow(1 - p, 3)); paint(); if (p < 1) C.raf = requestAnimationFrame(step); };
+    C.raf = requestAnimationFrame(step);
+  }
+  async function tick() {
+    const mark = el("live"); if (!mark) return;
+    const r = await api("/v1/coins/" + mint + "/price").catch(() => null); if (S.coin !== C) return;
+    if (!r || !(r.priceSol > 0)) { if (Date.now() - (C.liveAt || 0) > 12000) { mark.classList.remove("on"); mark.textContent = "Reconnecting"; } return; }
+    C.liveAt = Date.now(); mark.classList.add("on"); mark.textContent = "Live";
+    const before = C.live; C.live = r.priceSol;
+    if (r.satsPerSol) { C.k = r.satsPerSol * C.u; const p = el("price"); p.innerHTML = sats(r.satsPerCoin * C.u); if (before && before !== r.priceSol) { p.classList.remove("up", "down"); void p.offsetWidth; p.classList.add(r.priceSol > before ? "up" : "down"); } }
+    if (C.rows && C.rows.length) { fold(r.priceSol); glide(r.priceSol); }
+    if (before && before !== r.priceSol) trades();
   }
   async function trades() {
     const ol = el("trades"); if (!ol) return;
     const r = await api("/v1/coins/" + mint + "/trades?limit=14").catch(() => null); if (S.coin !== C || !r) return;
-    ol.innerHTML = r.trades.length ? r.trades.map((t) => '<li><span class="' + (t.side === "sell" ? "sell" : "buy") + '">' + (t.side === "sell" ? "sell" : "buy") + "</span><span>" + cmp(t.tokens) + " · " + sats(t.sats) + '</span><a class="lk ext" target="_blank" rel="noopener" href="' + SOLSCAN + "/tx/" + esc(t.sig) + '">' + short(t.owner) + "</a><time>" + esc(ago(t.time)) + "</time></li>").join("") : '<li class="mut" style="grid-template-columns:1fr">No trade yet.</li>';
+    const seen = C.seen; C.seen = new Set(r.trades.map((t) => t.sig));
+    ol.innerHTML = r.trades.length ? r.trades.map((t) => '<li' + (seen && !seen.has(t.sig) ? ' class="new"' : "") + '><span class="' + (t.side === "sell" ? "sell" : "buy") + '">' + (t.side === "sell" ? "sell" : "buy") + "</span><span>" + cmp(t.tokens) + " · " + sats(t.sats) + '</span><a class="lk ext" target="_blank" rel="noopener" href="' + SOLSCAN + "/tx/" + esc(t.sig) + '">' + short(t.owner) + "</a><time>" + esc(ago(t.time)) + "</time></li>").join("") : '<li class="mut" style="grid-template-columns:1fr">No trade yet.</li>';
   }
   // The four checks. The record's hash, its birth block and the Bitcoin proof are computed here, in the page; Solana is read by the API.
   async function proof(loud) {
@@ -619,8 +662,9 @@ function enterCoin(mint) {
     })();
     await Promise.all([rec, solana, bitcoin]); if (loud) toast("Checked again.");
   }
-  addEventListener("resize", () => { if (S.coin === C && C.rows) candles(el("chart"), C.rows, C.k); });
-  every(8000, read); every(30000, chart); every(9000, trades);
+  addEventListener("resize", () => { if (S.coin === C && C.rows) paint(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.coin === C && C.built) { tick(); chart(); } });
+  every(8000, read); every(10000, chart); every(5000, trades); every(3000, tick);
 }
 
 // The birth block of a record: the hash it carries must be the hash Bitcoin has at that height. Checked in the page.

@@ -435,3 +435,19 @@ textarea.inp{min-height:92px;resize:vertical;line-height:1.45}
 .routes dd i{font-style:normal;font-family:var(--mono);font-size:13px;color:var(--ink)}
 .routes.apinote dt{font-family:var(--sans);font-size:15px;font-weight:500}
 @media (max-width:720px){.routes div{grid-template-columns:1fr}}
+
+/* Live chart */
+.livemark{margin-left:auto;margin-right:10px;color:var(--dim)}
+.livemark::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.livemark.on{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.livemark.on::before{background:var(--or);box-shadow:0 0 0 1px var(--ink);animation:blink 1.6s ease-in-out infinite}
+.chart canvas{touch-action:pan-y;cursor:crosshair}
+.chart .dot{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--or);box-shadow:0 0 0 1px var(--ink);pointer-events:none;transition:transform .25s ease-out}
+.chart .dot::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--or);animation:ring 1.8s ease-out infinite}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
+.kpis dd.up{animation:flashup .9s ease-out}.kpis dd.down{animation:flashdown .9s ease-out}
+@keyframes flashup{from{color:var(--up)}to{color:inherit}}
+@keyframes flashdown{from{color:var(--down)}to{color:inherit}}
+.trades li.new{animation:rowin 1.4s ease-out}
+@keyframes rowin{from{background:var(--or)}to{background:transparent}}
+@media (prefers-reduced-motion:reduce){.chart .dot::after,.livemark.on::before,.trades li.new,.kpis dd.up,.kpis dd.down{animation:none}.chart .dot{transition:none}}
