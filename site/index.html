@@ -28,6 +28,7 @@
       <a href="#/launch" data-nav="launch">Launch</a>
       <a href="#/verify" data-nav="verify">Verify</a>
       <a href="#/how" data-nav="how">How it works</a>
+      <a href="#/api" data-nav="api">API</a>
     </nav>
     <div class="right">
       %%CA%%
@@ -316,13 +317,70 @@
   </div>
 </div>
 
+<!-- ============ API ============ -->
+<div data-view="api" class="page" hidden>
+  <div class="wrap">
+    <div class="hd"><h1>API</h1><p class="lead">The routes this site runs on, open to anyone. JSON over HTTPS, no key, any origin. The server holds no key that can spend: the write routes hand back an unsigned transaction, already simulated on Solana mainnet, for your wallet to sign.</p></div>
+    <div class="apibase"><span class="k">Base</span><button type="button" class="mono cabtn" id="api-base" title="Copy the base address"></button></div>
+
+    <section class="panel" id="api-try">
+      <header><h2>Try it</h2><span class="tag" id="api-stat">live</span></header>
+      <div class="in">
+        <div class="apipick" id="api-pick" role="group" aria-label="Request"></div>
+        <div class="apireq"><code class="mono" id="api-cmd"></code><button class="btn sm line" type="button" id="api-copy">Copy</button><button class="btn sm" type="button" id="api-run">Run</button></div>
+        <pre class="apiout mono" id="api-out" tabindex="0" aria-live="polite">Reading…</pre>
+      </div>
+    </section>
+
+    <section class="panel">
+      <header><h2>Read</h2><span class="k">GET</span></header>
+      <dl class="routes">
+        <div><dt>/v1/health</dt><dd>What is running: Solana, Raydium LaunchLab, Bitcoin, the store, the rules of a launch, and what is not live.</dd></div>
+        <div><dt>/v1/coins</dt><dd>Coins launched here, with their curve and their Bitcoin anchor. <i>sort</i> new, cap or curve; <i>limit</i>.</dd></div>
+        <div><dt>/v1/coins/{mint}</dt><dd>One coin: record, creator, birth block, anchor, market. Any coin on a LaunchLab SOL curve answers.</dd></div>
+        <div><dt>/v1/coins/{mint}/verify</dt><dd>The four checks of a coin launched here: record against its hash, Solana, birth block, Bitcoin seal.</dd></div>
+        <div><dt>/v1/coins/{mint}/record.json</dt><dd>The record itself, byte for byte.</dd></div>
+        <div><dt>/v1/coins/{mint}/proof.ots</dt><dd>Its OpenTimestamps proof, to check with any OpenTimestamps tool.</dd></div>
+        <div><dt>/v1/coins/{mint}/trades</dt><dd>Latest trades on the curve, from Raydium.</dd></div>
+        <div><dt>/v1/coins/{mint}/candles</dt><dd>Price candles. <i>interval</i> 1m, 5m or 1h.</dd></div>
+        <div><dt>/v1/quote</dt><dd>A price on the curve, in SOL and in sats. <i>mint</i>, <i>side</i> buy or sell, <i>amount</i> (SOL to buy, coins to sell).</dd></div>
+        <div><dt>/v1/board</dt><dd>All of LaunchLab, from Raydium's index. <i>sort</i>, <i>limit</i>.</dd></div>
+        <div><dt>/v1/activity</dt><dd>What just happened here: launches, trades, anchors, new Bitcoin blocks.</dd></div>
+        <div><dt>/v1/bitcoin</dt><dd>Latest Bitcoin blocks, sats per SOL, and the calendars used.</dd></div>
+        <div><dt>/v1/wallet</dt><dd>SOL and coin balance of a wallet. <i>owner</i>, <i>mint</i>.</dd></div>
+        <div><dt>/v1/tx/{signature}</dt><dd>Whether a transaction landed.</dd></div>
+        <div><dt>/m/{sha256}.json</dt><dd>A record by its hash: the address written in the coin's Solana metadata.</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <header><h2>Build and send</h2><span class="k">POST, JSON body</span></header>
+      <dl class="routes">
+        <div><dt>/v1/launch</dt><dd>Builds a launch. Send <i>creator</i>, <i>mint</i> (a new key of yours whose address ends in BTC), <i>name</i>, <i>symbol</i>, <i>image</i>, and optionally <i>description</i>, links and <i>devBuySol</i>. Returns the record, its hash, the birth block and the unsigned transaction.</dd></div>
+        <div><dt>/v1/trade</dt><dd>Builds a buy or a sell on the curve. Send <i>owner</i>, <i>mint</i>, <i>side</i>, <i>amount</i>, <i>slippageBps</i>. Returns the quote and the unsigned transaction.</dd></div>
+        <div><dt>/v1/send</dt><dd>Relays a transaction you signed. Send <i>tx</i>. An unsigned one is refused.</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <header><h2>Good to know</h2></header>
+      <dl class="routes apinote">
+        <div><dt>Limits</dt><dd>Per minute and per address: quote 120, wallet 60, trade 40, send 30, launch 6.</dd></div>
+        <div><dt>Errors</dt><dd>A 4xx or 5xx status with { "error": { "code", "message" } }.</dd></div>
+        <div><dt>Not covered yet</dt><dd>Trading after a coin leaves its curve: quote and trade answer 409 "graduated".</dd></div>
+        <div><dt>Source</dt><dd><a class="ext" id="api-src" href="source/" target="_blank" rel="noopener">lib/app.mjs, in the open</a></dd></div>
+      </dl>
+    </section>
+  </div>
+</div>
+
 </main>
 
 <footer>
   <div class="wrap">
     <a class="brand" href="#/">%%LOGO%%<span>Keystone</span></a>
     <span class="fine">Coins are risky. A Bitcoin timestamp proves a date, nothing else.</span>
-    <div class="fl"><a href="#/how">How it works</a><a href="#/verify">Verify</a><a class="ext" href="https://opentimestamps.org" target="_blank" rel="noopener">OpenTimestamps</a><a class="ext" href="https://raydium.io/launchpad/" target="_blank" rel="noopener">Raydium</a>%%SOCIAL%%</div>
+    <div class="fl"><a href="#/how">How it works</a><a href="#/verify">Verify</a><a href="#/api">API</a><a class="ext" href="https://opentimestamps.org" target="_blank" rel="noopener">OpenTimestamps</a><a class="ext" href="https://raydium.io/launchpad/" target="_blank" rel="noopener">Raydium</a>%%SOCIAL%%</div>
   </div>
 </footer>
 

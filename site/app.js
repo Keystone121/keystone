@@ -42,7 +42,7 @@ async function api(path, body) {
 const S = { m: null, health: null, wallet: null, provider: null, view: null, coin: null };
 let timers = [];
 const every = (ms, fn, now = true) => { const run = () => { if (!document.hidden) Promise.resolve().then(fn).catch(() => {}); }; timers.push(setInterval(run, ms)); if (now) run(); };
-const VIEWS = { home: enterHome, coins: enterCoins, launch: enterLaunch, coin: enterCoin, verify: enterVerify };
+const VIEWS = { home: enterHome, coins: enterCoins, launch: enterLaunch, coin: enterCoin, verify: enterVerify, api: enterApi };
 
 function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/"); let name = parts[0] || "home", jump = null;
@@ -56,7 +56,7 @@ function route() {
   VIEWS[name](parts[1]);
   if (jump) requestAnimationFrame(() => $("#" + jump).scrollIntoView());
   else if (changed) scrollTo(0, 0);
-  document.title = name === "home" ? "Keystone · The Bitcoin-anchored launchpad on Raydium" : { coins: "Coins", launch: "Launch a coin", verify: "Verify a record", coin: "Coin" }[name] + " · Keystone";
+  document.title = name === "home" ? "Keystone · The Bitcoin-anchored launchpad on Raydium" : { coins: "Coins", launch: "Launch a coin", verify: "Verify a record", coin: "Coin", api: "API" }[name] + " · Keystone";
 }
 addEventListener("hashchange", route);
 
@@ -636,6 +636,40 @@ async function born(bytes) {
 
 /* ---------- verify ---------- */
 function enterVerify() {}
+
+/* ---------- API page: the routes, and a box that runs real requests against them ---------- */
+const BASE = LOCAL ? "https://www.keystoned.xyz/api" : location.origin + "/api";
+let apiBuilt = false, apiPath = "";
+async function enterApi() {
+  const pick = $("#api-pick"), out = $("#api-out"), cmd = $("#api-cmd"), stat = $("#api-stat");
+  const show = (p) => { apiPath = p; cmd.textContent = "curl " + BASE + p; $$("button", pick).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p))); };
+  const run = async () => {
+    const p = apiPath, t = performance.now(); out.textContent = "Reading…"; stat.textContent = "…";
+    try {
+      const r = await fetch(API + p, { headers: { accept: "application/json" } }), text = await r.text(); if (p !== apiPath) return;
+      let body = text; try { const j = JSON.parse(text); if (j && typeof j.recordText === "string") j.recordText = j.recordText.slice(0, 80) + "…"; body = JSON.stringify(j, null, 2); } catch {}
+      const lines = body.split("\n"); out.textContent = lines.length > 70 ? lines.slice(0, 70).join("\n") + "\n… " + (lines.length - 70) + " more lines" : body;
+      stat.textContent = r.status + " · " + Math.round(performance.now() - t) + " ms"; out.scrollTop = 0;
+    } catch (e) { if (p === apiPath) { out.textContent = "No answer: " + (e.message || e); stat.textContent = "failed"; } }
+  };
+  if (!apiBuilt) {
+    apiBuilt = true;
+    const b = $("#api-base"); b.textContent = BASE + " ⧉"; b.dataset.copy = BASE;
+    const gh = ($('a.ico[title="GitHub"]') || {}).href; if (gh && /^https:\/\/github\.com\//.test(gh)) $("#api-src").href = gh + "/blob/main/lib/app.mjs";
+    // One real coin for the examples: the latest coin launched here, else the official token.
+    const first = await api("/v1/coins?limit=1").then((r) => r.coins[0] && r.coins[0].mint).catch(() => null), mint = first || PIN;
+    const ex = [["health", "/v1/health"], ["coins", "/v1/coins?limit=3"]];
+    if (mint) ex.push(["one coin", "/v1/coins/" + mint], ["verify", "/v1/coins/" + mint + "/verify"], ["quote", "/v1/quote?mint=" + mint + "&side=buy&amount=0.1"]);
+    ex.push(["bitcoin", "/v1/bitcoin"], ["activity", "/v1/activity"]);
+    pick.innerHTML = ex.map(([n, p]) => '<button type="button" data-p="' + esc(p) + '" aria-pressed="false">' + esc(n) + "</button>").join("");
+    pick.addEventListener("click", (e) => { const t = e.target.closest("[data-p]"); if (t) { show(t.dataset.p); run(); } });
+    $("#api-run").addEventListener("click", run);
+    $("#api-copy").addEventListener("click", () => { const t = cmd.textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Command copied"), () => toast(t)); });
+    show(ex[0][1]);
+  }
+  run();
+}
+
 $("#vf").addEventListener("submit", (e) => { e.preventDefault(); const v = $("#vf-i").value.trim(); $("#vf-e").textContent = ""; if (!isKey(v)) { $("#vf-e").textContent = "This is not a Solana address."; $("#vf-i").focus(); return; } location.hash = "#/coin/" + v; });
 async function verifyFiles(list) {
   const out = $("#v-out"), ol = $("#v-checks"), line = (cls, title, text) => '<li class="' + cls + '"><i></i><div><b>' + title + "</b><p>" + text + "</p></div></li>";
